@@ -1,164 +1,183 @@
-const page = document.querySelector("#page");
-const program = document.querySelector("#program");
-const films = [
-  ["Операция «Ы» и другие приключения Шурика", montage],
-  ["Бриллиантовая рука", luggage],
-  ["Ирония судьбы, или С лёгким паром!", ticket],
-  ["Кавказская пленница, или Новые приключения Шурика", rhythm],
-  ["Иван Васильевич меняет профессию", timeMachine]
-];
+import { eggs, chase } from "./games.js";
 
-function element(tag, text, className) {
+const page = document.querySelector("#page");
+const channel = document.querySelector("#channel");
+
+function element(tag, text, className = "") {
   const node = document.createElement(tag);
   node.textContent = text;
-  if (className) node.className = className;
+  node.className = className;
   return node;
 }
 
-function button(text, onClick, className) {
+function button(text, click, parent = page, className = "primary") {
   const node = element("button", text, className);
-  node.addEventListener("click", onClick);
+  node.addEventListener("click", click);
+  parent.append(node);
   return node;
 }
 
-for (const [title] of films) program.append(element("li", title));
-
-function render(label, title, description) {
-  page.className = "stage";
+function screen(station, label, title, description, className = "") {
+  channel.textContent = station;
   const heading = element("h1", title);
   heading.tabIndex = -1;
-  page.replaceChildren(element("p", label, "kicker"), heading, element("p", description));
-  heading.focus();
+  page.className = className;
+  page.replaceChildren(element("p", label, "eyebrow"), heading);
+  if (description) page.append(element("p", description));
+  heading.focus({ preventScroll: true });
+  document.querySelector("#glass").scrollTop = 0;
 }
 
-function play(index) {
-  const [film, game] = films[index];
-  for (const item of program.children) item.removeAttribute("aria-current");
-  program.children[index].setAttribute("aria-current", "step");
-  const setup = (title, description) => render(film, title, description);
-  const finish = (message) => {
-    setup("Снято!", message);
-    page.append(button(index === 4 ? "К финальным титрам →" : "Следующий фильм →",
-      () => index === 4 ? credits() : play(index + 1), "action"));
-  };
-  game(setup, finish);
+const kitchen = {
+  channel: "02 / Кинокухня",
+  film: "Операция «Ы»",
+  title: "Караул, тесто!",
+  intro:
+    "Тесто лезет через край, малыш проснулся, а с полки катятся яйца. Помоги Шурику поймать все десять в кастрюлю. Двигай её стрелками ← → или веди пальцем по кухне.",
+  run: eggs,
+  controls: [
+    ["←", "ArrowLeft"],
+    ["→", "ArrowRight"],
+  ],
+  win: "Все яйца в кастрюле!",
+  lose: "Одно яйцо ускользнуло",
+  success: "Тесто усмирили. Малыш доволен и просит показать рекламу омлета.",
+  failure: "Шурик вытер пол и снова поставил кастрюлю. Ещё дубль?",
+  next: () => quiz(0, 0),
+};
+const palace = {
+  channel: "04 / Царские палаты",
+  film: "Иван Васильевич меняет профессию",
+  title: "От стражи!",
+  intro:
+    "Бунша и Милославский ищут выход из Кремля. Продержись 30 секунд. Каждые 5 секунд приходит новый стражник. Беги стрелками ← →, прыгай между этажами с помощью ↑ и ↓. Крайние двери ведут на другую сторону этажа.",
+  run: chase,
+  controls: [
+    ["←", "ArrowLeft"],
+    ["→", "ArrowRight"],
+    ["↑", "ArrowUp"],
+    ["↓", "ArrowDown"],
+  ],
+  win: "Ушли от погони!",
+  lose: "Стража догнала беглецов",
+  success:
+    "Дверь машины времени захлопнулась. К праздничному столу успели оба.",
+  failure: "Пока стражники разбираются, кто здесь царь, можно повторить побег.",
+  next: greeting,
+};
+
+function briefing(game) {
+  screen(game.channel, game.film, game.title, game.intro);
+  button("Начать игру", () => play(game));
 }
 
-function options(labels, select) {
-  const choices = element("div", "", "choices");
-  labels.forEach((label, i) => {
-    const item = button(label, () => select(i, item));
-    choices.append(item);
+function play(game) {
+  screen(game.channel, game.film, game.title, "", "game");
+  const score = element("p", "", "score");
+  const board = element("canvas", "", "board");
+  board.width = 720;
+  board.height = 320;
+  board.setAttribute("aria-label", game.title + ". " + game.intro);
+  const controls = element("div", "", "controls");
+  page.append(score, board, controls);
+  game.run({
+    board,
+    score,
+    controls,
+    keys: game.controls,
+    end(won) {
+      screen(
+        game.channel,
+        game.film,
+        won ? game.win : game.lose,
+        won ? game.success : game.failure,
+      );
+      button(
+        won ? "Продолжить эфир" : "Ещё попытка",
+        won ? game.next : () => play(game),
+      );
+    },
   });
-  page.append(choices);
-  return choices;
 }
 
-function feedback() {
-  const line = element("p", "", "status");
-  line.setAttribute("role", "status");
-  page.append(line);
-  return line;
+const questions = [
+  [
+    "Бриллиантовая рука",
+    "Что в отпуске Семёна Семёновича оказалось вместительнее кармана?",
+    ["Панама с потайным дном", "Гипс на руке", "Бутерброд на обратный путь"],
+    1,
+    "Контрабандисты упаковали драгоценности прямо в гипс. Таможня явно не ожидала такого багажа.",
+  ],
+  [
+    "Ирония судьбы, или С лёгким паром!",
+    "Женя открыл дверь своим ключом. Какую мелочь стоило проверить до того, как ложиться спать?",
+    ["Город за окном", "Температуру оливье", "Срок годности ключа"],
+    0,
+    "Адрес знакомый, квартира похожая, а город — Ленинград!",
+  ],
+  [
+    "Кавказская пленница",
+    "За каким материалом Шурик поехал на Кавказ и неожиданно получил целое приключение?",
+    [
+      "За инструкцией к тостеру",
+      "За выкройкой папахи",
+      "За местным фольклором",
+    ],
+    2,
+    "Хотел записывать обряды и тосты. Блокнот к такому сюжету готов не был.",
+  ],
+];
+
+function quiz(index, points) {
+  const [film, title, answers, correct, explanation] = questions[index];
+  screen(
+    "03 / Киновикторина",
+    "Вопрос " + (index + 1) + " из 3 · " + film,
+    title,
+  );
+  const list = element("div", "", "answers");
+  page.append(list);
+  answers.forEach((answer, i) =>
+    button(
+      answer,
+      () => {
+        const total = points + Number(i === correct);
+        list.remove();
+        const response = element(
+          "p",
+          (i === correct
+            ? "Верно! "
+            : "Правильный ответ — " + answers[correct] + ". ") + explanation,
+        );
+        response.setAttribute("role", "status");
+        page.append(response);
+        if (index === 2) {
+          page.append(element("p", "Твой счёт: " + total + " из 3.", "score"));
+          button("Перейти к погоне", () => briefing(palace)).focus();
+        } else button("Следующий вопрос", () => quiz(index + 1, total)).focus();
+      },
+      list,
+      "",
+    ),
+  );
 }
 
-function montage(setup, finish) {
-  setup("В монтажной Шурика", "Три новеллы рассыпались на монтажном столе. Поставь их в порядке показа. Сначала Шурик встречает Федю, затем сдаёт экзамен, а под конец выходит на дежурство.");
-  const order = ["Напарник", "Наваждение", "Операция «Ы»"];
-  let next = 0;
-  const titles = [order[2], order[0], order[1]];
-  options(titles, (i, item) => {
-    if (titles[i] !== order[next]) {
-      note.textContent = "Склейка не сходится. Попробуй другую новеллу.";
-      return;
-    }
-    item.disabled = true;
-    next++;
-    note.textContent = order.slice(0, next).join(" → ");
-    if (next === order.length) finish("Плёнка собрана. Шурик успел и на экзамен, и на склад. Можно выдохнуть и почистить мандарин.");
-  });
-  const note = feedback();
+function greeting() {
+  screen(
+    "05 / Фотооткрытка",
+    "Лично для тебя",
+    "С Новым годом!",
+    "Пусть в 2027-м у нас будет побольше вечеров, когда ёлка горит, чай ещё горячий, а ты рядом и смеёшься за секунду до любимой реплики. Обнимаю!",
+    "ending",
+  );
+  const picture = document.createElement("img");
+  picture.src = "new-year.webp";
+  picture.alt = "Новогодняя ёлка с игрушкой-часами, огоньками и мандаринами";
+  picture.className = "greeting-photo";
+  page.insertBefore(picture, page.querySelector("h1"));
+  button("Посмотреть сначала", () => location.reload());
 }
 
-function luggage(setup, finish) {
-  setup("Чемодан Горбункова", "Семён Семёнович собирается в круиз. Запомни три вещи в его чемодане, затем закрой крышку.");
-  const props = ["Панама", "Бинокль", "Полотенце", "Будильник", "Мандарины", "Открытка"];
-  const shuffled = [...props];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  const packed = shuffled.slice(0, 3);
-  page.append(element("p", packed.join(" · "), "clue"), button("Закрыть чемодан", () => {
-    setup("Проверка багажа", "Назови три вещи, которые только что лежали в чемодане.");
-    let found = 0;
-    options(props, (i, item) => {
-      if (!packed.includes(props[i])) {
-        note.textContent = "Эта вещь осталась дома. Попробуй ещё.";
-        return;
-      }
-      item.disabled = true;
-      found++;
-      note.textContent = "Найдено вещей: " + found + " из 3.";
-      if (found === 3) finish("Багаж сошёлся до последней вещи. Гипс в обратную опись пока не вносим.");
-    });
-    const note = feedback();
-  }, "action"));
-}
-
-function ticket(setup, finish) {
-  setup("Куда улетел Женя?", "На билете расплылись чернила. Вылет — из Москвы, в графе прибытия видны буквы «Л…д». В каком городе Женя своим ключом открыл чужую квартиру?");
-  options(["Москва", "Ленинград", "Свердловск"], (i) => {
-    if (i === 1) finish("Конечно, Ленинград! На 3-й улице Строителей Женю ждали знакомая планировка и совершенно незнакомая Надя.");
-    else note.textContent = "Сверь первую и последнюю буквы города на билете.";
-  });
-  const note = feedback();
-}
-
-function rhythm(setup, finish) {
-  setup("Тост на три такта", "Шурик собирает фольклор. Помоги записать ритм праздничного тоста в горах. Прочти строку вслух и отбей её кнопками.");
-  const beats = ["Хлоп", "Топ", "Топ", "Хлоп"];
-  page.append(element("p", beats.join(" · "), "clue"));
-  let step = 0;
-  const sounds = ["Топ", "Хлоп"];
-  options(sounds, (i) => {
-    if (sounds[i] !== beats[step]) {
-      step = 0;
-      note.textContent = "Сбились! Начни с первого хлопка.";
-      return;
-    }
-    step++;
-    note.textContent = "Записано: " + beats.slice(0, step).join(" · ");
-    if (step === beats.length) finish("Тост записан. Пока Шурик искал карандаш, за здоровье кинооператора успели чокнуться дважды.");
-  });
-  const note = feedback();
-}
-
-function timeMachine(setup, finish) {
-  const props = [["Кассетный магнитофон", 1], ["Царский посох", 0], ["Телефон с диском", 1]];
-  let next = 0;
-  setup("Верни реквизит в эпоху", "У машины времени снова замкнуло контакты. Отправь каждый предмет туда, где его уже ищут.");
-  const prop = element("p", props[next][0], "clue");
-  page.append(prop);
-  options(["Палаты царя", "Москва Шурика"], (i) => {
-    if (i !== props[next][1]) {
-      note.textContent = "В этой декорации предмет выглядит подозрительно. Попробуй другую эпоху.";
-      return;
-    }
-    next++;
-    if (next === props.length) {
-      finish("Контакт есть! Царь у себя, магнитофон в Москве, до полуночи ещё хватает времени накрыть на стол.");
-      return;
-    }
-    prop.textContent = props[next][0];
-    note.textContent = "Доставлено. Теперь следующий предмет.";
-  });
-  const note = feedback();
-}
-
-function credits() {
-  for (const item of program.children) item.removeAttribute("aria-current");
-  render("Финальные титры", "С Новым годом!", "Пусть в 2027-м у нас будет побольше вечеров, когда можно сесть рядом, включить любимую комедию и рассмеяться за секунду до знакомой реплики. Обнимаю. Как же здорово, что ты есть!");
-  page.append(button("Повторить сеанс", () => play(0), "action"));
-}
-
-document.querySelector("#start").addEventListener("click", () => play(0));
+document
+  .querySelector("#start")
+  .addEventListener("click", () => briefing(kitchen));

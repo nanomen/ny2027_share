@@ -1,19 +1,45 @@
 <!doctype html>
 <html lang="ru">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f4e9ce"><title>Киноклуб · Новогодний сеанс</title>
-<link rel="stylesheet" href="style.css"><script src="post.js" defer></script>
-</head>
-<body>
-<header><span class="brand"><i aria-hidden="true">✷</i> Киноклуб</span><span class="dateline">31 декабря / 2026</span></header>
-<main>
-<section id="page" class="cover">
-<div class="cover-copy"><p class="kicker">Праздничный кинозал</p><h1>Новогодний<br><em>сеанс</em></h1>
-<p>Пять любимых комедий, пять игр и одно поздравление лично для тебя.</p>
-<button class="action" id="start">Начать сеанс <span aria-hidden="true">▶</span></button></div>
-<div class="art" aria-hidden="true"><div class="beam"></div><div class="machine"><div class="reel left"></div><div class="reel right"></div><div class="body"></div><div class="lens"></div><div class="foot"></div></div></div>
-</section>
-<aside><h2>В программе</h2><ol id="program"></ol></aside>
-</main><footer><span>Домашний кинотеатр</span><span>2026 — 2027</span></footer>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#473022" />
+    <title>Новогодний телеэфир · 2027</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="post.js"></script>
+  </head>
+  <body>
+    <main class="television">
+      <div class="bezel">
+        <div class="glass" id="glass">
+          <header>
+            <span class="station"><b aria-hidden="true">✳</b> Телеклуб</span
+            ><span class="onair"><i></i> В эфире</span>
+          </header>
+          <section id="page" class="intro">
+            <div class="copy">
+              <p class="eyebrow">31 декабря · праздничная программа</p>
+              <h1>Новогодний<br /><em>телеэфир</em></h1>
+              <p>
+                Заходи на огонёк. Сегодня в программе — советские комедии, две
+                игры и поздравление для тебя.
+              </p>
+              <button id="start">▶ &nbsp; Включить программу</button>
+            </div>
+          </section>
+          <footer>
+            <span id="channel">01 / Программа</span><span>31.12.2026</span>
+          </footer>
+        </div>
+      </div>
+      <aside aria-hidden="true">
+        <div class="plate">ЭФИР <small>• 27</small></div>
+        <div class="tuner"></div>
+        <div class="dial"></div>
+        <div class="dial small"></div>
+        <div class="speaker"></div>
+        <div class="power"><i></i></div>
+      </aside>
+    </main>
+  </body>
+</html>
