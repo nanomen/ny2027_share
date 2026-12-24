@@ -306,3 +306,132 @@ export function chase(ui) {
     },
   );
 }
+
+// Склад
+function warehouseSet(c) {
+  box(c, "#254644", 0, 0, W, H);
+  for (let x = 0; x < W; x += 36) box(c, "#30514c", x, 0, 33, 232);
+  for (let x = 0; x < W; x += 120) {
+    box(c, "#634939", x, 136, 118, 98);
+    box(c, "#856345", x + 7, 143, 104, 84);
+    c.save();
+    c.translate(x + 6, 216);
+    c.rotate(-0.62);
+    box(c, "#aa8054", 0, 0, 128, 12);
+    c.restore();
+  }
+  box(c, "#473629", 0, 233, W, 87);
+  box(c, "#ab8055", 0, 242, W, 6);
+}
+
+function porter(c, blink, bruise) {
+  const skin = "#ffca8c", ink = "#392c2a";
+  oval(c, "#182e38", 0, 74, 56, 32);
+  oval(c, "#b7452c", 0, 51, 43, 15);
+  oval(c, skin, 0, 0, 42, 51);
+  for (const side of [-1, 1]) {
+    oval(c, "#e79766", side * 41, 7, 8, 13);
+    const x = side * 17;
+    if (bruise && side === 1) oval(c, "#79527a", x, 0, 16, 14);
+    if (blink || (bruise && side === 1)) {
+      box(c, ink, x - 8, -1, 16, 4);
+    } else {
+      oval(c, "#fff4cf", x, 0, 10, 13);
+      oval(c, ink, x, 5, 5, 7);
+    }
+    oval(c, ink, x, -17, 11, 3);
+    oval(c, ink, side * 10, 23, 14, 6);
+  }
+  oval(c, "#e56b49", 0, 12, 13, 11);
+  oval(c, "#ffb582", -4, 8, 5, 3);
+  oval(c, ink, 0, 35, 7, blink ? 7 : 2);
+  oval(c, "#cc5130", 0, -42, 40, 24);
+  oval(c, "#ffca78", -23, -63, 10, 10);
+  box(c, "#f28347", -44, -44, 88, 14);
+}
+
+function pail(c, number, gold, swing) {
+  const rim = gold ? "#fff1a1" : "#dae5db";
+  oval(c, "#312820", 0, 301, 49, 8);
+  c.fillStyle = gold ? "#f4b544" : "#90a9a7";
+  c.fill(new Path2D("M-48 229 L48 229 L38 298 Q0 308 -38 298Z"));
+  box(c, rim, -34, 244, 6, 46);
+  oval(c, rim, 0, 229, 50, 11);
+  oval(c, gold ? "#874018" : "#354547", 0, 229, 44, 7);
+  c.fillStyle = "#142c2d";
+  c.font = "bold 46px Georgia";
+  c.fillText(number, 0, 288);
+  c.strokeStyle = rim;
+  c.lineWidth = 4;
+  c.beginPath();
+  c.moveTo(-45, 242);
+  c.bezierCurveTo(-45, 317 - swing * 165, 45, 317 - swing * 165, 45, 242);
+  c.stroke();
+}
+
+export function buckets(ui) {
+  const target = 1 + Math.floor(Math.random() * 6);
+  let phase = 0, position = 0, selected = 1, elapsed = 0;
+  const play = document.createElement("button");
+  play.className = "primary";
+  play.textContent = "Играть";
+  ui.controls.append(play);
+  play.focus({ preventScroll: true });
+  ui.score.classList.add("bucket-score");
+  play.onclick = () => {
+    play.disabled = true;
+    ui.score.textContent = "Ведро №" + selected + " · А-а-а…";
+  };
+
+  arcade(ui, (dt) => {
+    if (!play.disabled) {
+      phase = (phase + dt * 3) % 12;
+      position = clamp(5.5 - Math.abs(6 - phase), 0, 5);
+      selected = 1 + Math.round(position);
+      const hint = ui.intro + "\nЦель №" + target + " · Стрелка №" + selected;
+      if (ui.score.textContent !== hint) ui.score.textContent = hint;
+    } else {
+      elapsed += dt;
+      if (elapsed >= 0.55 && elapsed - dt < 0.55)
+        ui.score.textContent = "Ведро №" + selected + " · Апчхи!";
+      if (elapsed >= 2.1) return selected === target;
+    }
+  }, (c) => {
+    warehouseSet(c);
+    c.textAlign = "center";
+    const hit = selected === target;
+    const x = selected * 120 - 60;
+    const inhale = clamp(elapsed / 0.55, 0, 1);
+    const sneeze = clamp((elapsed - 0.55) / 0.25, 0, 1);
+    const recoil = clamp((elapsed - 0.8) / 0.2, 0, 1);
+    const impact = elapsed >= 0.8;
+    c.save();
+    c.translate(x, 118 - 24 * inhale + (hit ? 104 : 84) * sneeze - (hit ? 0 : 56) * recoil);
+    c.rotate(-0.2 * inhale + (hit ? Math.PI + 0.2 : 0.2) * sneeze - 0.28 * recoil);
+    porter(c, elapsed > 0.25 && elapsed < 0.94, !hit && impact);
+    c.restore();
+    for (let i = 1; i <= 6; i++) {
+      c.save();
+      c.translate(i * 120 - 60, 0);
+      if (i === selected && hit && impact)
+        c.translate(5 * Math.sin(elapsed * 60) * (1 - recoil), 0);
+      pail(c, i, i === target, i === selected && !hit ? sneeze - recoil : 0);
+      c.restore();
+    }
+    if (!play.disabled) {
+      const pointer = 60 + 120 * position;
+      box(c, "#947956", 60, 9, 600, 3);
+      for (let i = 0; i < 6; i++) box(c, "#ffda70", 58 + i * 120, 6, 4, 10);
+      triangle(c, "#ffda70", pointer - 17, 15, 34, -23);
+    } else {
+      c.fillStyle = "#ffe09b";
+      c.font = "bold italic 36px Georgia";
+      c.fillText(elapsed < 0.55 ? "А-а-а…" : "АПЧХИ!", x < 360 ? 540 : 180, 90);
+      if (impact) {
+        c.font = "bold 32px Georgia";
+        c.fillText(hit ? "ДЗЫНЬ!" : "БАЦ!", x < 360 ? 540 : 180, 130);
+        if (!hit) c.fillText("✷", x + 21, 178 - 56 * recoil);
+      }
+    }
+  });
+}

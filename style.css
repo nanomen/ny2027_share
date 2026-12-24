@@ -443,3 +443,23 @@ aside {
     margin: 3px 0;
   }
 }
+
+.controls .primary {
+  margin-top: 0;
+  min-width: 128px;
+}
+.controls .primary:disabled {
+  opacity: 0.7;
+}
+.bucket-score {
+  white-space: pre-line;
+  min-height: 2lh;
+}
+@media (max-width: 680px) {
+  .bucket-score {
+    min-height: 3lh;
+  }
+  .game:has(.bucket-score) .board {
+    aspect-ratio: 2.25;
+  }
+}
