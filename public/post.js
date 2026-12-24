@@ -1,4 +1,4 @@
-import { eggs, chase } from "./games.js";
+import { eggs, buckets, chase } from "./games.js";
 
 const page = document.querySelector("#page");
 const channel = document.querySelector("#channel");
@@ -43,10 +43,23 @@ const kitchen = {
   lose: "Одно яйцо ускользнуло",
   success: "Тесто усмирили. Малыш доволен и просит показать рекламу омлета.",
   failure: "Шурик вытер пол и снова поставил кастрюлю. Ещё дубль?",
+  next: () => play(warehouse),
+};
+const warehouse = {
+  channel: "03 / На складе",
+  film: "Операция «Ы»",
+  title: "Будь здоров!",
+  intro: "Нажми «Играть», когда стрелка над золотым ведром.",
+  run: buckets,
+  controls: [],
+  win: "Точно в ведро!",
+  lose: "Вот так чих!",
+  success: "Лбом в золотое ведро! На складе до сих пор звенит.",
+  failure: "Дужка угодила прямо в глаз. Лови момент над золотым ведром!",
   next: () => quiz(0, 0),
 };
 const palace = {
-  channel: "04 / Царские палаты",
+  channel: "05 / Царские палаты",
   film: "Иван Васильевич меняет профессию",
   title: "От стражи!",
   intro:
@@ -82,6 +95,7 @@ function play(game) {
   page.append(score, board, controls);
   game.run({
     board,
+    intro: game.intro,
     score,
     controls,
     keys: game.controls,
@@ -131,7 +145,7 @@ const questions = [
 function quiz(index, points) {
   const [film, title, answers, correct, explanation] = questions[index];
   screen(
-    "03 / Киновикторина",
+    "04 / Киновикторина",
     "Вопрос " + (index + 1) + " из 3 · " + film,
     title,
   );
@@ -164,7 +178,7 @@ function quiz(index, points) {
 
 function greeting() {
   screen(
-    "05 / Фотооткрытка",
+    "06 / Фотооткрытка",
     "Лично для тебя",
     "С Новым годом!",
     "Пусть в 2027-м у нас будет побольше вечеров, когда ёлка горит, чай ещё горячий, а ты рядом и смеёшься за секунду до любимой реплики. Обнимаю!",
